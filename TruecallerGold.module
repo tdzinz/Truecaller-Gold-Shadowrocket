@@ -1,0 +1,17 @@
+# =========================================================
+# Truecaller Gold cho Shadowrocket - v1.0 (2026-12-23)
+# Giả response /v3/subscriptions/status + /v3/products/apple thành Gold
+# (SUBSCRIBED, hạn 2099, tier gold, đủ feature Included).
+# Yêu cầu: config đang dùng có HTTPS Decryption BẬT + CA đã cài & tin cậy.
+# =========================================================
+#!name=Truecaller Gold
+#!desc=Mở khóa Truecaller Gold: status SUBSCRIBED hạn 2099, tier gold, ẩn quảng cáo, caller ID, ghi âm... Cần HTTPS Decryption + tin cậy CA của config đang dùng.
+#!author=tdzinz
+#!version=1.0
+#!date=2026-12-23
+
+[Script]
+Truecaller Gold = type=http-response, pattern=^https?:\/\/premium-(.+)\.truecaller\.com\/v\d+\/(subscriptions|products\/apple), requires-body=true, max-size=-1, timeout=60, script-path=https://raw.githubusercontent.com/tdzinz/Truecaller-Gold-Shadowrocket/refs/heads/main/scripts/truecaller.js?v=1
+
+[MITM]
+hostname = %APPEND% premium*.truecaller.com

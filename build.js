@@ -1,0 +1,75 @@
+#!/usr/bin/env node
+// Đóng gói script Truecaller thành module + conf cho Shadowrocket.
+// Chạy: node build.js
+const fs = require("fs");
+const path = require("path");
+
+const dir = __dirname;
+const js = fs.readFileSync(path.join(dir, "truecaller.js"), "utf8");
+
+const RAW_BASE = "https://raw.githubusercontent.com/tdzinz/Truecaller-Gold-Shadowrocket/refs/heads/main";
+const SCRIPT_URL = RAW_BASE + "/scripts/truecaller.js?v=1";
+const PATTERN = "^https?:\\/\\/premium-(.+)\\.truecaller\\.com\\/v\\d+\\/(subscriptions|products\\/apple)";
+const HOST = "premium*.truecaller.com";
+
+const scriptLine =
+  `Truecaller Gold = type=http-response, pattern=${PATTERN}, requires-body=true, max-size=-1, timeout=60, script-path=${SCRIPT_URL}`;
+
+const MODULE = `# =========================================================
+# Truecaller Gold cho Shadowrocket - v1.0 (2026-12-23)
+# Giả response /v3/subscriptions/status + /v3/products/apple thành Gold
+# (SUBSCRIBED, hạn 2099, tier gold, đủ feature Included).
+# Yêu cầu: config đang dùng có HTTPS Decryption BẬT + CA đã cài & tin cậy.
+# =========================================================
+#!name=Truecaller Gold
+#!desc=Mở khóa Truecaller Gold: status SUBSCRIBED hạn 2099, tier gold, ẩn quảng cáo, caller ID, ghi âm... Cần HTTPS Decryption + tin cậy CA của config đang dùng.
+#!author=tdzinz
+#!version=1.0
+#!date=2026-12-23
+
+[Script]
+${scriptLine}
+
+[MITM]
+hostname = %APPEND% ${HOST}
+`;
+
+const CONF = `# =========================================================
+# Truecaller Gold cho Shadowrocket - config riêng (không cần module)
+# CÁCH DÙNG: Cấu hình -> dấu + -> dán link raw của file này -> tải về -> Dùng cấu hình.
+# Sau đó bấm ⓘ ở config vừa dùng -> HTTPS Decryption -> bật công tắc -> Certificate
+# -> Generate new CA certificate -> Install certificate -> cài profile + bật tin cậy
+# trong iOS (Cài đặt -> Cài đặt chung -> Thông tin -> Cài đặt tin cậy chứng chỉ).
+# LƯU Ý: file này THAY config đang dùng. [Rule] đang là FINAL,PROXY.
+# =========================================================
+#!name=Truecaller Gold Config
+#!desc=Config riêng mở khóa Truecaller Gold. Có [MITM] enable = true; cần tự tạo/cài/tin cậy CA cho config này.
+#!author=tdzinz
+#!version=1.0
+#!date=2026-12-23
+
+[General]
+bypass-system = true
+skip-proxy = 127.0.0.1, 192.168.0.0/16, 10.0.0.0/8, 172.16.0.0/12, localhost, *.local
+tun-excluded-routes = 10.0.0.0/8, 100.64.0.0/10, 127.0.0.0/8, 169.254.0.0/16, 172.16.0.0/12, 192.168.0.0/16, 198.18.0.0/15
+dns-server = 1.1.1.1, 8.8.8.8
+ipv6 = false
+
+[Rule]
+AND,((DOMAIN-SUFFIX,truecaller.com),(PROTOCOL,UDP),(DEST-PORT,443)),REJECT
+FINAL,PROXY
+
+[Script]
+${scriptLine}
+
+[MITM]
+enable = true
+hostname = ${HOST}
+`;
+
+fs.writeFileSync(path.join(dir, "TruecallerGold.module"), MODULE, "utf8");
+fs.writeFileSync(path.join(dir, "TruecallerGold.conf"), CONF, "utf8");
+
+console.log(`OK: TruecallerGold.module ${Buffer.byteLength(MODULE)} bytes`);
+console.log(`OK: TruecallerGold.conf ${Buffer.byteLength(CONF)} bytes`);
+console.log(`truecaller.js ${js.length} chars`);
